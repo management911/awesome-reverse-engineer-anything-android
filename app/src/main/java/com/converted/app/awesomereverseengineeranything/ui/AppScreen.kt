@@ -3,59 +3,41 @@ package com.converted.app.awesomereverseengineeranything.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppScreen(viewModel: AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel()) {
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val filteredCases = viewModel.filteredCases.collectAsState()
-
+fun AppScreen(appTitle: String = "Awesome REA", vm: AppViewModel = viewModel()) {
+    val state by vm.state.collectAsState()
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Awesome REA Cases") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
+        topBar = { TopAppBar(title = { Text(appTitle) }) }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(text = "هذا المشروع عبارة عن تحويل لمستودع بايثون يوثق حالات الهندسة العكسية بواسطة الذكاء الاصطناعي (Awesome REA) إلى تطبيق أندرويد تفاعلي باستخدام Jetpack Compose و Material 3 مع دعم كام")
             OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.onSearchQueryChanged(it) },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Search cases or apps...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null)
-                 },
-                singleLine = true
-            );
-            Spacer(modifier = Modifier.height(16.dp));
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(filteredCases.value) { caseItem ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
-                        elevation = CardDefaults.cardElevation(2.dp)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = caseItem.title, style = MaterialTheme.typography.titleMedium);
-                            Spacer(modifier = Modifier.height(4.dp));
-                            Text(text = "App: ${caseItem.appName}", style = MaterialTheme.typography.bodyMedium);
-                            Spacer(modifier = Modifier.height(8.dp));
-                            AssistChip(
-                                onClick = { },
-                                label = { Text(caseItem.tag) }
-                            )
-                        }
+                value = state.query,
+                onValueChange = vm::updateQuery,
+                label = { Text("Add Entry") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = { vm.addItem(state.query) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Add") }
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(state.items) { item ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Text(item, modifier = Modifier.padding(16.dp))
                     }
                 }
             }

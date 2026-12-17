@@ -30,13 +30,13 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Locate Built APK
-        run: find app/build/outputs/apk -name "*.apk" -ls || true
+        run: find . -path "*/build/outputs/apk/*.apk" -ls || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: awesome-rea-apk
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/**/*.apk
+            **/build/outputs/apk/**/*.apk
+            !**/intermediates/**
           if-no-files-found: error

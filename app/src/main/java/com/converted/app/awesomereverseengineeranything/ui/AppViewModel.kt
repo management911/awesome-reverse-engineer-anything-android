@@ -1,48 +1,46 @@
 package com.converted.app.awesomereverseengineeranything.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 
-data class ReCase(
-    val id: Int,
+data class ReaCase(
     val title: String,
     val appName: String,
-    val tag: String
+    val tag: String,
+    val description: String
 )
 
 class AppViewModel : ViewModel() {
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+    var searchQuery by mutableStateOf("")
+        private set
 
-    private val _cases = MutableStateFlow(
-        listOf(
-            ReCase(1, "DX-Ball AI Clone", "DX-Ball", "REA"),
-            ReCase(2, "Universal Modder Rebuild", "Universal Modder", "AI-RE"),
-            ReCase(3, "PhotoCraft Reconstruction", "PhotoCraft", "Rebuild"),
-            ReCase(4, "Apple TV Remote Linux Client", "Apple TV Remote", "Claim")
-        )
+    var selectedFilter by mutableStateOf("All")
+        private set
+
+    val cases = listOf(
+        ReaCase("DX-Ball Remake", "DX-Ball", "REA", "Used REA agent to fully reverse engineer and rebuild the classic game."),
+        ReaCase("PhotoCraft Modern", "PhotoCraft", "Rebuild", "AI-assisted rewrite with modern Jetpack Compose & Kotlin architecture."),
+        ReaCase("Apple TV Remote Linux", "Apple TV Remote", "Claim", "Claimed usage of AI agents for protocol reversing."),
+        ReaCase("Universal Modder", "Universal Modder", "AI-RE", "Analyzed binaries using automated Python scripts.")
     )
 
-    val filteredCases = _searchQuery.combine(_cases) { query, cases ->
-        if (query.isBlank()) {
-            cases
-        } else {
-            cases.filter {
-                it.title.contains(query, ignoreCase = true) ||
-                it.appName.contains(query, ignoreCase = true) ||
-                it.tag.contains(query, ignoreCase = true)
+    val filteredCases:
+        List<ReaCase>
+        get() {
+            return cases.filter {
+                (selectedFilter == "All" || it.tag == selectedFilter) &&
+                (it.title.contains(searchQuery, ignoreCase = true) ||
+                 it.appName.contains(searchQuery, ignoreCase = true))
             }
         }
-    }.stateIn(
-        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default),
-        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
-        initialValue = _cases.value
-    )
 
     fun onSearchQueryChanged(query: String) {
-        _searchQuery.value = query
+        searchQuery = query
+    }
+
+    fun onFilterSelected(filter: String) {
+        selectedFilter = filter
     }
 }
