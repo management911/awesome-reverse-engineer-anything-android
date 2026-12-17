@@ -12,7 +12,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScreen(appTitle: String = "Awesome REA", vm: AppViewModel = viewModel()) {
-    val state by vm.state.collectAsState()
+    val searchQuery = vm.searchQuery
+    val selectedFilter = vm.selectedFilter
+    val cases = vm.filteredCases
+
     Scaffold(
         topBar = { TopAppBar(title = { Text(appTitle) }) }
     ) { padding ->
@@ -23,21 +26,23 @@ fun AppScreen(appTitle: String = "Awesome REA", vm: AppViewModel = viewModel()) 
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(text = "هذا المشروع عبارة عن تحويل لمستودع بايثون يوثق حالات الهندسة العكسية بواسطة الذكاء الاصطناعي (Awesome REA) إلى تطبيق أندرويد تفاعلي باستخدام Jetpack Compose و Material 3 مع دعم كام")
+            Text(text = "تطبيق استعراض حالات الهندسة العكسية بواسطة الذكاء الاصطناعي (Awesome REA)")
             OutlinedTextField(
-                value = state.query,
-                onValueChange = vm::updateQuery,
-                label = { Text("Add Entry") },
+                value = searchQuery,
+                onValueChange = vm::onSearchQueryChanged,
+                label = { Text("بحث...") },
                 modifier = Modifier.fillMaxWidth()
             )
-            Button(
-                onClick = { vm.addItem(state.query) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Add") }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.items) { item ->
+                items(cases) { case ->
                     Card(modifier = Modifier.fillMaxWidth()) {
-                        Text(item, modifier = Modifier.padding(16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(text = case.title, style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(text = "التطبيق: ${case.appName} | الوسم: ${case.tag}", style = MaterialTheme.typography.bodySmall)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(text = case.description, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
