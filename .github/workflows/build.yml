@@ -1,4 +1,4 @@
-name: Build Awesome REA Android APK
+name: Build Awesome REA Explorer Android APK
 
 on:
   push:
@@ -26,8 +26,9 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Build Android APK (assembleDebug)
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Android APK (assembleRelease)
+        run: gradle assembleRelease --no-daemon --stacktrace
+      # Note: Unsigned release APK if signingConfig is not configured; debug APK works out of the box.
 
       - name: Locate Built APK
         run: find . -path "*/build/outputs/apk/*.apk" -ls || true
@@ -35,7 +36,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: awesome-rea-apk
+          name: awesome-rea-explorer-apk
           path: |
             **/build/outputs/apk/**/*.apk
             !**/intermediates/**

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Awesome REA"
+rootProject.name = "Awesome REA Explorer"
 include(":app")
